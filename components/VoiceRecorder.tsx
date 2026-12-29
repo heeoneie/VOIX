@@ -4,6 +4,10 @@ import { useRef, useCallback } from "react";
 import { Mic, Square } from "lucide-react";
 import { useSurveyStore } from "@/stores/surveyStore";
 import { beginTurn } from "@/lib/latency";
+import { pickRecordingMimeType } from "@/lib/recordingFormat";
+
+// 말소리에는 충분하고, 10분을 녹음해도 업로드 한도(4MB) 안에 든다
+const AUDIO_BITS_PER_SECOND = 32_000;
 
 interface VoiceRecorderProps {
   onRecordingComplete: (audioBlob: Blob, durationSec: number) => void;
@@ -30,7 +34,8 @@ export default function VoiceRecorder({
         return;
       }
       const mediaRecorder = new MediaRecorder(stream, {
-        mimeType: "audio/webm;codecs=opus",
+        mimeType: pickRecordingMimeType((type) => MediaRecorder.isTypeSupported(type)),
+        audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
       });
       mediaRecorderRef.current = mediaRecorder;
       chunksRef.current = [];
@@ -42,7 +47,7 @@ export default function VoiceRecorder({
       mediaRecorder.onstop = () => {
         // onstop은 정지 후 늦게 호출될 수 있어, 정지 버튼을 누른 시각 기준으로 계산
         const durationSec = (stoppedAtRef.current - startedAtRef.current) / 1000;
-        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+        const blob = new Blob(chunksRef.current, { type: mediaRecorder.mimeType });
         stream.getTracks().forEach((track) => track.stop());
         onRecordingComplete(blob, durationSec);
       };
