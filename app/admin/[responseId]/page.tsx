@@ -8,13 +8,14 @@ export const dynamic = "force-dynamic";
 export default async function ResponseDetailPage({
   params,
 }: {
-  params: { responseId: string };
+  params: Promise<{ responseId: string }>;
 }) {
+  const { responseId } = await params;
   const supabase = createClient();
   const { data: response } = await supabase
     .from("survey_responses")
     .select("*")
-    .eq("id", params.responseId)
+    .eq("id", responseId)
     .single();
 
   if (!response) {

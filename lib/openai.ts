@@ -1,3 +1,5 @@
+import { audioExtension } from "@/lib/surveyInput";
+
 const OPENAI_API_URL = "https://api.openai.com/v1";
 
 export const OPENAI_STT_MODEL = process.env.OPENAI_STT_MODEL || "gpt-4o-mini-transcribe";
@@ -10,7 +12,8 @@ function authHeader() {
 
 export async function openaiTranscribe(audio: Buffer, mimeType: string): Promise<string> {
   const form = new FormData();
-  form.append("file", new Blob([new Uint8Array(audio)], { type: mimeType }), "answer.webm");
+  // OpenAI는 파일 이름의 확장자로 형식을 판단한다
+  form.append("file", new Blob([new Uint8Array(audio)], { type: mimeType }), `answer.${audioExtension(mimeType) ?? "webm"}`);
   form.append("model", OPENAI_STT_MODEL);
   form.append("language", "ko");
 

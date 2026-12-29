@@ -34,7 +34,7 @@ idle → recording → uploading → transcribing → generating → speaking �
 
 ## 기술 스택
 
-- **Frontend**: Next.js 14 (App Router), TypeScript, Tailwind CSS
+- **Frontend**: Next.js 15 (App Router), TypeScript, Tailwind CSS
 - **상태 관리**: Zustand (설문 상태 머신)
 - **STT**: Google Gemini API (음성 → 텍스트)
 - **질문 생성**: Google Gemini API (컨텍스트 기반 후속 질문)
@@ -67,8 +67,27 @@ http://localhost:3000 에서 확인할 수 있습니다.
 
 ### 4. Supabase 설정
 
-- `survey_responses` 테이블 생성
-- `voice-recordings` Storage 버킷 생성
+SQL Editor에서 `supabase/migrations/20261229000000_init.sql`을 실행합니다. 테이블과 비공개 녹음 버킷이 만들어집니다.
+
+### 5. 관리자 화면
+
+`ADMIN_PASSWORD`를 설정한 뒤 `/admin`을 열면 비밀번호를 묻습니다. 사용자 이름은 아무 값이나 됩니다.
+
+### 6. 검사
+
+```bash
+npm test
+```
+
+```bash
+npm run typecheck
+```
+
+```bash
+npm run lint
+```
+
+운영 배포는 [docs/deploy.md](docs/deploy.md)를 봅니다.
 
 ## 폴더 구조
 

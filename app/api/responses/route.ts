@@ -1,21 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { parseCompletedResponse } from "@/lib/surveyInput";
 
 // 응답 저장
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const response = parseCompletedResponse(await request.json().catch(() => null));
+    if (!response) {
+      return NextResponse.json(
+        { error: "응답 형식이 올바르지 않습니다." },
+        { status: 400 }
+      );
+    }
+
     const supabase = createClient();
 
     const { data, error } = await supabase
       .from("survey_responses")
       .insert({
-        survey_id: body.survey_id,
-        answers: body.answers,
-        status: body.status ?? "in_progress",
-        ...(body.status === "completed" && { completed_at: new Date().toISOString() }),
+        ...response,
+        status: "completed",
+        completed_at: new Date().toISOString(),
       })
-      .select()
+      .select("id")
       .single();
 
     if (error) throw error;

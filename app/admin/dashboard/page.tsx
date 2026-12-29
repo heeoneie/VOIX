@@ -54,7 +54,7 @@ export default async function DashboardPage() {
         <div className="text-center">
           <p className="text-slate-500">분석 데이터가 없습니다.</p>
           <p className="mt-2 text-sm text-slate-400">
-            POST /api/analyze (body: {`{"survey_id":"${SURVEY_ID}"}`}) 를 호출하여 분석을 실행해주세요.
+            POST /api/analyze (body: {`{"survey_id":"${SURVEY_ID}"}`}) 를 관리자 비밀번호와 함께 호출하여 분석을 실행해주세요.
           </p>
         </div>
       </main>

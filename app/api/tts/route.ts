@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { textToSpeech } from "@/lib/ai";
 import { ServerTiming } from "@/lib/serverTiming";
+import { MAX_QUESTION_CHARS, isShortText } from "@/lib/surveyInput";
 
 export async function POST(request: NextRequest) {
   try {
     const { text } = await request.json();
 
-    if (!text) {
+    if (!isShortText(text, MAX_QUESTION_CHARS)) {
       return NextResponse.json(
         { error: "text가 필요합니다." },
         { status: 400 }

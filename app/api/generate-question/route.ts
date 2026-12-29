@@ -2,14 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { generateText } from "@/lib/ai";
 import { followUpQuestionPrompt } from "@/lib/prompts";
 import { ServerTiming } from "@/lib/serverTiming";
-
-const MAX_QUESTIONS = 5;
+import { MAX_QUESTIONS, MAX_QUESTION_CHARS, MAX_TRANSCRIPT_CHARS, clip, isShortText } from "@/lib/surveyInput";
 
 export async function POST(request: NextRequest) {
   try {
     const { currentQuestion, answer, questionIndex = 0 } = await request.json();
 
-    if (!currentQuestion || !answer) {
+    if (!isShortText(currentQuestion, MAX_QUESTION_CHARS) || !isShortText(answer, MAX_TRANSCRIPT_CHARS)) {
       return NextResponse.json(
         { error: "currentQuestion과 answer가 필요합니다." },
         { status: 400 }
@@ -25,7 +24,7 @@ export async function POST(request: NextRequest) {
     const question = await timing.measure("llm", () => generateText(followUpQuestionPrompt(currentQuestion, answer)));
 
     return NextResponse.json(
-      { question, isComplete: false },
+      { question: clip(question, MAX_QUESTION_CHARS), isComplete: false },
       { headers: { "Server-Timing": timing.log("generate-question") } }
     );
   } catch (error) {

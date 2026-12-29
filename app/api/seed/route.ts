@@ -266,7 +266,8 @@ const dummyResponses = [
   },
 ];
 
-export async function GET() {
+// 데모 데이터를 지우고 다시 넣는다. 링크를 여는 것만으로 실행되지 않게 POST로 받는다
+export async function POST() {
   try {
     const supabase = createClient();
 
