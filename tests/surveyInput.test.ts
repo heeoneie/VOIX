@@ -7,6 +7,7 @@ import {
   isSurveyId,
   parseCompletedResponse,
   isShortText,
+  clip,
 } from "../lib/surveyInput.ts";
 
 const answer = {
@@ -69,4 +70,10 @@ test("LLM과 TTS에 보내는 글은 길이를 제한한다", () => {
   assert.equal(isShortText("", 10), false);
   assert.equal(isShortText("가".repeat(11), 10), false);
   assert.equal(isShortText({ a: 1 }, 10), false);
+});
+
+test("AI가 만든 긴 글은 다음 단계의 한도에 맞춰 자른다", () => {
+  assert.equal(clip("짧은 글", 10), "짧은 글");
+  assert.equal(clip("가".repeat(11), 10), "가".repeat(10));
+  assert.equal(clip("가".repeat(9) + "😀", 10), "가".repeat(9));
 });

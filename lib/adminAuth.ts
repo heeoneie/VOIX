@@ -20,7 +20,7 @@ async function sameText(a: string, b: string): Promise<boolean> {
 }
 
 function passwordFrom(authorization: string | null): string | null {
-  if (!authorization?.startsWith("Basic ")) return null;
+  if (!authorization || !/^basic /i.test(authorization)) return null;
   try {
     const bytes = Uint8Array.from(atob(authorization.slice(6)), (c) => c.charCodeAt(0));
     const decoded = new TextDecoder().decode(bytes);

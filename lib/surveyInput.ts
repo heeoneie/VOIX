@@ -72,3 +72,9 @@ export function parseCompletedResponse(
   const parsed = answers.map(parseAnswer);
   return parsed.every((a): a is Answer => a !== null) ? { survey_id, answers: parsed } : null;
 }
+
+// 다음 단계가 거절하지 않도록 자른다. 이모지가 반으로 잘리면 남은 반쪽도 버린다
+export function clip(text: string, maxChars: number): string {
+  if (text.length <= maxChars) return text;
+  return text.slice(0, maxChars).replace(/[\uD800-\uDBFF]$/, "");
+}

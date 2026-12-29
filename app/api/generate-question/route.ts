@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { generateText } from "@/lib/ai";
 import { followUpQuestionPrompt } from "@/lib/prompts";
 import { ServerTiming } from "@/lib/serverTiming";
-import { MAX_QUESTIONS, MAX_QUESTION_CHARS, MAX_TRANSCRIPT_CHARS, isShortText } from "@/lib/surveyInput";
+import { MAX_QUESTIONS, MAX_QUESTION_CHARS, MAX_TRANSCRIPT_CHARS, clip, isShortText } from "@/lib/surveyInput";
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     const question = await timing.measure("llm", () => generateText(followUpQuestionPrompt(currentQuestion, answer)));
 
     return NextResponse.json(
-      { question, isComplete: false },
+      { question: clip(question, MAX_QUESTION_CHARS), isComplete: false },
       { headers: { "Server-Timing": timing.log("generate-question") } }
     );
   } catch (error) {

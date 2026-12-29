@@ -26,6 +26,9 @@ create index if not exists dashboard_insights_survey_idx
 alter table public.survey_responses enable row level security;
 alter table public.dashboard_insights enable row level security;
 
+-- 손으로 만든 표에 공개 접근 정책이 남아 있어도 막히도록 권한 자체를 회수한다.
+revoke all on public.survey_responses, public.dashboard_insights from public, anon, authenticated;
+
 -- 참여자의 목소리라 비공개 버킷에 둔다. 이미 공개로 만들었다면 비공개로 바꾼다.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('voice-recordings', 'voice-recordings', false, 4194304, array['audio/webm', 'audio/mp4'])

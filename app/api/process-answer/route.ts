@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { transcribe } from "@/lib/ai";
 import { ServerTiming } from "@/lib/serverTiming";
-import { audioExtension, baseMimeType, checkAudio, isSurveyId } from "@/lib/surveyInput";
+import { MAX_TRANSCRIPT_CHARS, audioExtension, baseMimeType, checkAudio, clip, isSurveyId } from "@/lib/surveyInput";
 
 export async function POST(request: NextRequest) {
   try {
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
 
     // 버킷이 비공개라 공개 주소 대신 버킷 안의 경로를 남긴다
     return NextResponse.json(
-      { transcript, audioUrl: fileName },
+      { transcript: clip(transcript, MAX_TRANSCRIPT_CHARS), audioUrl: fileName },
       { headers: { "Server-Timing": timing.log("process-answer") } }
     );
   } catch (error) {

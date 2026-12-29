@@ -24,6 +24,7 @@ test("비밀번호가 맞아야 통과한다", async () => {
   const gate = (authorization: string | null, password?: string) =>
     adminGate({ authorization, secFetchSite: null, method: "GET", password });
   assert.equal(await gate(basic("admin", "비밀-pw:1"), "비밀-pw:1"), null);
+  assert.equal(await gate(basic("admin", "비밀-pw:1").replace("Basic", "basic"), "비밀-pw:1"), null);
   assert.equal(await gate(basic("admin", "wrong"), "비밀-pw:1"), 401);
   assert.equal(await gate(null, "비밀-pw:1"), 401);
   assert.equal(await gate("Basic %%%", "비밀-pw:1"), 401);
